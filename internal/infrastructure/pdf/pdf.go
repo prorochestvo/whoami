@@ -21,13 +21,13 @@ import (
 	"github.com/prorochestvo/whoami/internal/domain"
 )
 
-// New returns a stateless PDF renderer. It mirrors github.NewClient: a constructor
-// per infrastructure adapter, cheap to build and safe to reuse across locales.
-func New() *Renderer { return &Renderer{} }
-
 // Renderer turns a domain.Resume into PDF bytes. The zero value is ready to use;
 // prefer New for symmetry with the other infrastructure adapters.
 type Renderer struct{}
+
+// New returns a stateless PDF renderer. It mirrors github.NewClient: a constructor
+// per infrastructure adapter, cheap to build and safe to reuse across locales.
+func New() *Renderer { return &Renderer{} }
 
 // Render builds the A4 CV document for r and returns the encoded PDF bytes. The
 // bytes are deterministic for identical input (a fixed creation/modification date

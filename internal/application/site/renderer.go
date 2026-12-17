@@ -21,19 +21,19 @@ type PDFRenderer interface {
 	Render(domain.Resume) ([]byte, error)
 }
 
+type Renderer struct {
+	tmpl   *template.Template
+	webDir string
+	outDir string
+	pdf    PDFRenderer
+}
+
 func NewRenderer(templatesDir, webDir, outDir string, pdf PDFRenderer) (*Renderer, error) {
 	tmpl, err := template.New("site").Funcs(funcMap()).ParseGlob(filepath.Join(templatesDir, "*.tmpl"))
 	if err != nil {
 		return nil, fmt.Errorf("render: parse templates: %w", err)
 	}
 	return &Renderer{tmpl: tmpl, webDir: webDir, outDir: outDir, pdf: pdf}, nil
-}
-
-type Renderer struct {
-	tmpl   *template.Template
-	webDir string
-	outDir string
-	pdf    PDFRenderer
 }
 
 // Render writes the page to its per-locale output path.
