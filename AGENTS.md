@@ -71,7 +71,7 @@ in production via a scheduled rebuild (cron → deploy hook), never by a live se
 
 No server runs anywhere — the static `build/` directory is served by Cloudflare Pages. Full setup: [`docs/deployment.md`](docs/deployment.md).
 
-GitHub Actions is the primary path (self-contained, pins its own Go version): `ci.yml` validates PRs (`gofmt`, `go vet`, `go test`, generator build); `deploy.yml` runs the generator + `wrangler pages deploy build` on push to `main`, a monthly `schedule`, and manual dispatch — the scheduled run refreshes baked-in GitHub stats with no code change. Secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`, variable `WHOAMI_SITE_URL`; the stats fetch's built-in `GITHUB_TOKEN` is rate-limit only — never in output, never committed.
+GitHub Actions is the primary path (self-contained, pins its own Go version): `ci.yml` validates PRs (`gofmt`, `go vet`, `go test`, generator build); `deploy.yml` runs the generator + `wrangler pages deploy build` on push to `main`, a monthly `schedule`, and manual dispatch — the scheduled run refreshes baked-in GitHub stats with no code change. Secret `CLOUDFLARE_API_TOKEN`, variables `CLOUDFLARE_ACCOUNT_ID` / `WHOAMI_SITE_URL`; the stats fetch's built-in `GITHUB_TOKEN` is rate-limit only — never in output, never committed.
 
 `web/_headers` (copied into `build/`) defines caching + security headers (CSP, `X-Content-Type-Options`).
 
@@ -116,4 +116,4 @@ before starting non-trivial work. Project delta:
   readable with JS disabled; no auto-escaping bypass (`template.HTML`) on external data;
   `_headers` (CSP) and `robots.txt` sanity. The correctness and tests and the architecture
   and performance reviewers, and the standards audit, are standard.
-- **Branching:** standard (`type/<issue>-<slug>`, PR into `main`).
+- **Branching:** work branches `type/<issue>-<slug>` land on the integration branch `dev`; promote `dev` into `main` (deploys).
