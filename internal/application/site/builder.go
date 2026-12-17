@@ -92,7 +92,7 @@ func (b *Builder) Build(ctx context.Context) error {
 		return fmt.Errorf("build: copy assets: %w", err)
 	}
 
-	if err := b.renderer.WriteSitemap(renderedPages, b.siteURL); err != nil {
+	if err := b.renderer.WriteSitemap(renderedPages); err != nil {
 		return fmt.Errorf("build: write sitemap: %w", err)
 	}
 

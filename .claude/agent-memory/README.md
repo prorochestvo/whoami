@@ -1,7 +1,7 @@
 # Agent memory
 
 Persistent, project-scoped memory written by each subagent into its own subdirectory
-(`site-architect/`, `site-engineer/`, `site-reviewer/`, `site-fixer/`).
+(`architect/`, `engineer/`, `reviewer/`, `testdoctor/`, `pipeline-architect/`).
 
 ## What lives here
 

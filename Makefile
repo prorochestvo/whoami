@@ -5,8 +5,7 @@ OUT_DIR := ./build
 PORT ?= 8000
 
 GOLANGCI_VERSION := v2.12.2
-# Revision the adoption gate compares against: only code newer than this is
-# required to be clean while the standing findings are worked off.
+# Revision lint-new compares against for a quick check of new code only.
 LINT_BASE ?= origin/main
 
 .PHONY: build run test lint lint-new format clean
@@ -26,7 +25,7 @@ test: format
 	CGO_ENABLED=0 go vet ./...
 	CGO_ENABLED=0 go test ./...
 
-## lint: golangci-lint over the whole tree, then the text-level review checks
+## lint: golangci-lint over the whole tree, then the text-level review checks; the gate
 lint: format
 	@command -v golangci-lint >/dev/null 2>&1 || { \
 		echo "golangci-lint not found — install $(GOLANGCI_VERSION): https://golangci-lint.run/docs/welcome/install/local/"; \
@@ -35,7 +34,7 @@ lint: format
 	CGO_ENABLED=0 golangci-lint run ./...
 	@scripts/lint-checks.sh
 
-## lint-new: lint only code changed since $(LINT_BASE); this is the mergeable gate
+## lint-new: lint only code changed since $(LINT_BASE); a quick local check
 lint-new: format
 	@command -v golangci-lint >/dev/null 2>&1 || { \
 		echo "golangci-lint not found — install $(GOLANGCI_VERSION): https://golangci-lint.run/docs/welcome/install/local/"; \
