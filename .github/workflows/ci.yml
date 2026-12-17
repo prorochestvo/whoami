@@ -37,3 +37,32 @@ jobs:
           # fetch still degrades gracefully, so the build never depends on it.
           WHOAMI_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: CGO_ENABLED=0 go run ./cmd/whoami
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: true
+
+      # the Makefile is the single source of the linter version, so CI and
+      # local runs cannot drift apart.
+      - name: read the pinned golangci-lint version
+        id: lintver
+        run: |
+          v="$(sed -nE 's/^GOLANGCI_VERSION := (v[0-9.]+)$/\1/p' Makefile)"
+          if [ -z "$v" ]; then echo "GOLANGCI_VERSION not found in Makefile"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        env:
+          CGO_ENABLED: "0"
+        with:
+          version: ${{ steps.lintver.outputs.version }}
+
+      - name: text-level checks
+        run: scripts/lint-checks.sh
