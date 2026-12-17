@@ -99,11 +99,7 @@ func (r *Renderer) WritePDF(locale string, resume domain.Resume) error {
 
 // WriteSitemap writes outDir/sitemap.xml from the page view models. allPages must
 // be in locale order; every page shares the same hreflang alternate set.
-func (r *Renderer) WriteSitemap(allPages []dto.Page, siteURL string) error {
-	if !strings.HasSuffix(siteURL, "/") {
-		siteURL += "/"
-	}
-
+func (r *Renderer) WriteSitemap(allPages []dto.Page) error {
 	type xLink struct {
 		XMLName  xml.Name `xml:"http://www.w3.org/1999/xhtml link"`
 		Rel      string   `xml:"rel,attr"`
