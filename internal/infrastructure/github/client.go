@@ -6,6 +6,7 @@ package github
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"sort"
@@ -15,6 +16,14 @@ import (
 )
 
 const DefaultAPIBaseURL = "https://api.github.com"
+
+type Client struct {
+	user    string
+	token   string
+	baseURL string
+	http    *http.Client
+	topN    int
+}
 
 // NewClient returns a stats client for user. token is optional (it only raises
 // the rate limit) and is used solely on the Authorization header — never stored,
@@ -29,19 +38,11 @@ func NewClient(user, token string) *Client {
 	}
 }
 
-type Client struct {
-	user    string
-	token   string
-	baseURL string
-	http    *http.Client
-	topN    int
-}
-
 // Fetch returns a stats snapshot for the configured user. On any failure it
 // returns Available=false plus a non-nil error so the caller can log and continue.
 func (c *Client) Fetch(ctx context.Context) (domain.GitHubStats, error) {
 	if c.user == "" {
-		return domain.GitHubStats{}, fmt.Errorf("github: empty user")
+		return domain.GitHubStats{}, errors.New("github: empty user")
 	}
 
 	var profile struct {
@@ -88,7 +89,7 @@ func (c *Client) Fetch(ctx context.Context) (domain.GitHubStats, error) {
 }
 
 func (c *Client) getJSON(ctx context.Context, path string, out any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, http.NoBody)
 	if err != nil {
 		return err
 	}

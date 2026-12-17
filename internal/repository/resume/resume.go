@@ -6,6 +6,7 @@ package resume
 import (
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"sort"
@@ -17,11 +18,11 @@ import (
 //go:embed content/*.json
 var contentFS embed.FS
 
-func NewAdapter() *Adapter { return &Adapter{} }
-
 // Adapter exposes the package-level resume functions as a site.ContentSource,
 // so the site package needn't import this repository.
 type Adapter struct{}
+
+func NewAdapter() *Adapter { return &Adapter{} }
 
 func (a *Adapter) Available() []string                       { return Available() }
 func (a *Adapter) Load(locale string) (domain.Resume, error) { return Load(locale) }
@@ -149,13 +150,13 @@ type contactJSON struct {
 
 func validate(r resumeJSON) error {
 	if r.Person.Name == "" {
-		return fmt.Errorf("person.name is empty")
+		return errors.New("person.name is empty")
 	}
 	if r.Person.GitHubUser == "" {
-		return fmt.Errorf("person.githubUser is empty")
+		return errors.New("person.githubUser is empty")
 	}
 	if len(r.Experience) == 0 {
-		return fmt.Errorf("experience list is empty")
+		return errors.New("experience list is empty")
 	}
 	current := 0
 	for _, e := range r.Experience {

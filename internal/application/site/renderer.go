@@ -21,19 +21,19 @@ type PDFRenderer interface {
 	Render(domain.Resume) ([]byte, error)
 }
 
+type Renderer struct {
+	tmpl   *template.Template
+	webDir string
+	outDir string
+	pdf    PDFRenderer
+}
+
 func NewRenderer(templatesDir, webDir, outDir string, pdf PDFRenderer) (*Renderer, error) {
 	tmpl, err := template.New("site").Funcs(funcMap()).ParseGlob(filepath.Join(templatesDir, "*.tmpl"))
 	if err != nil {
 		return nil, fmt.Errorf("render: parse templates: %w", err)
 	}
 	return &Renderer{tmpl: tmpl, webDir: webDir, outDir: outDir, pdf: pdf}, nil
-}
-
-type Renderer struct {
-	tmpl   *template.Template
-	webDir string
-	outDir string
-	pdf    PDFRenderer
 }
 
 // Render writes the page to its per-locale output path.
@@ -99,11 +99,7 @@ func (r *Renderer) WritePDF(locale string, resume domain.Resume) error {
 
 // WriteSitemap writes outDir/sitemap.xml from the page view models. allPages must
 // be in locale order; every page shares the same hreflang alternate set.
-func (r *Renderer) WriteSitemap(allPages []dto.Page, siteURL string) error {
-	if !strings.HasSuffix(siteURL, "/") {
-		siteURL += "/"
-	}
-
+func (r *Renderer) WriteSitemap(allPages []dto.Page) error {
 	type xLink struct {
 		XMLName  xml.Name `xml:"http://www.w3.org/1999/xhtml link"`
 		Rel      string   `xml:"rel,attr"`

@@ -52,7 +52,7 @@ func TestRenderer_WritePDF(t *testing.T) {
 
 		err := r.WritePDF("en", resume)
 		require.Error(t, err)
-		assert.ErrorIs(t, err, genErr, "the generator error must be wrapped, not swallowed")
+		require.ErrorIs(t, err, genErr, "the generator error must be wrapped, not swallowed")
 
 		_, statErr := os.Stat(filepath.Join(outDir, "cv.pdf"))
 		assert.True(t, os.IsNotExist(statErr), "no file may be written when generation fails")
@@ -86,6 +86,7 @@ func TestRenderer_Render_downloadLink(t *testing.T) {
 	at := time.Date(2026, 8, 5, 0, 0, 0, 0, time.UTC)
 
 	t.Run("en page links the root CV with an ASCII download name", func(t *testing.T) {
+		t.Parallel()
 		page := dto.NewPage(resume, domain.GitHubStats{}, "https://example.test/", "en", locales, at)
 		require.NoError(t, r.Render(page))
 		html, err := os.ReadFile(filepath.Join(outDir, "index.html"))
@@ -98,6 +99,7 @@ func TestRenderer_Render_downloadLink(t *testing.T) {
 	})
 
 	t.Run("ru page links the ru CV per locale", func(t *testing.T) {
+		t.Parallel()
 		page := dto.NewPage(resume, domain.GitHubStats{}, "https://example.test/", "ru", locales, at)
 		require.NoError(t, r.Render(page))
 		html, err := os.ReadFile(filepath.Join(outDir, "ru", "index.html"))
@@ -134,6 +136,7 @@ func TestRenderer_Render_headMetadata(t *testing.T) {
 	at := time.Date(2026, 8, 6, 0, 0, 0, 0, time.UTC)
 
 	t.Run("en head carries OG, Twitter, icon and JSON-LD tags", func(t *testing.T) {
+		t.Parallel()
 		page := dto.NewPage(enResume, domain.GitHubStats{}, "https://example.test/", "en", locales, at)
 		require.NoError(t, r.Render(page))
 		s := readFileString(t, filepath.Join(outDir, "index.html"))
@@ -163,6 +166,7 @@ func TestRenderer_Render_headMetadata(t *testing.T) {
 	})
 
 	t.Run("ru head carries ru_RU locale and a parseable Cyrillic JSON-LD", func(t *testing.T) {
+		t.Parallel()
 		page := dto.NewPage(ruResume, domain.GitHubStats{}, "https://example.test/", "ru", locales, at)
 		require.NoError(t, r.Render(page))
 		s := readFileString(t, filepath.Join(outDir, "ru", "index.html"))

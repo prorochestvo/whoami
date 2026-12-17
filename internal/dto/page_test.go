@@ -146,14 +146,14 @@ func TestNewPage(t *testing.T) {
 		assert.Equal(t, []string{"en_US"}, ru.OGLocaleAlternates)
 
 		qa := NewPage(resume, domain.GitHubStats{}, "https://example.test/", "qa", locales, at)
-		assert.Equal(t, "", qa.OGLocale, "qa has no OG mapping")
+		assert.Empty(t, qa.OGLocale, "qa has no OG mapping")
 		assert.Equal(t, []string{"en_US", "ru_RU"}, qa.OGLocaleAlternates)
 	})
 
 	t.Run("an unmapped current locale yields an empty OG locale but still lists mapped alternates", func(t *testing.T) {
 		t.Parallel()
 		p := NewPage(resume, domain.GitHubStats{}, "https://example.test/", "de", twoLocales, at)
-		assert.Equal(t, "", p.OGLocale, "de is unmapped")
+		assert.Empty(t, p.OGLocale, "de is unmapped")
 		assert.Equal(t, []string{"en_US"}, p.OGLocaleAlternates, "en still maps even when the current locale does not")
 	})
 

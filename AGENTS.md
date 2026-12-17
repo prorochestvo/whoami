@@ -20,18 +20,18 @@ Pure Go, `CGO_ENABLED=0`. The generator produces the deployed artifact under `bu
 make build    # CGO_ENABLED=0; generator -> build/
 make run      # build, then serve build/ locally
 make test     # go fmt + vet + test ./...
-make lint     # golangci-lint over the whole tree + scripts/lint-checks.sh
-make lint-new # lint only code newer than LINT_BASE; this is the gate
+make lint     # golangci-lint over the whole tree + scripts/lint-checks.sh; this is the gate
+make lint-new # lint only code newer than LINT_BASE (quick local check)
 make format   # go fmt ./...
 make clean    # rm build/ + go mod tidy
 ```
 
 Targeted runs: `CGO_ENABLED=0 go test -run 'TestName[/subtest_name]' ./internal/...` (add `-v` for a single package).
 
-`make lint` is expected to be red: it reports the standing findings that predate
-the linter, tracked as sub-issues of the adoption issue. `make lint-new` (baseline
-`LINT_BASE`, default `origin/main`) is the one that must stay green. Never silence a
-finding to make it pass. The `.golangci.yml` / `gorules/` / `scripts/lint-checks.sh`
+`make lint` must stay green: the tree has no standing findings, and CI runs the
+same check on every pull request with the version pinned in `GOLANGCI_VERSION`.
+`make lint-new` (baseline `LINT_BASE`, default `origin/main`) is a faster local
+check of new code only. Never silence a finding to make it pass. The `.golangci.yml` / `gorules/` / `scripts/lint-checks.sh`
 tiering and the baseline convention itself come from the `stack-go:lint` skill.
 
 Do not invent `make` targets beyond the seven above.
@@ -71,7 +71,7 @@ in production via a scheduled rebuild (cron → deploy hook), never by a live se
 
 No server runs anywhere — the static `build/` directory is served by Cloudflare Pages. Full setup: [`docs/deployment.md`](docs/deployment.md).
 
-GitHub Actions is the primary path (self-contained, pins its own Go version): `ci.yml` validates PRs (`gofmt`, `go vet`, `go test`, generator build); `deploy.yml` runs the generator + `wrangler pages deploy build` on push to `main`, a monthly `schedule`, and manual dispatch — the scheduled run refreshes baked-in GitHub stats with no code change. Secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`, variable `WHOAMI_SITE_URL`; the stats fetch's built-in `GITHUB_TOKEN` is rate-limit only — never in output, never committed.
+GitHub Actions is the primary path (self-contained, pins its own Go version): `ci.yml` validates PRs (`gofmt`, `go vet`, `go test`, generator build, golangci-lint + `scripts/lint-checks.sh`); `deploy.yml` runs the generator + `wrangler pages deploy build` on push to `main`, a monthly `schedule`, and manual dispatch — the scheduled run refreshes baked-in GitHub stats with no code change. Secret `CLOUDFLARE_API_TOKEN`, variables `CLOUDFLARE_ACCOUNT_ID` / `WHOAMI_SITE_URL`; the stats fetch's built-in `GITHUB_TOKEN` is rate-limit only — never in output, never committed.
 
 `web/_headers` (copied into `build/`) defines caching + security headers (CSP, `X-Content-Type-Options`).
 
@@ -109,11 +109,11 @@ anywhere in this repo.
 Plan-first pipeline; the canonical procedure is the `pipeline:working-agreement` skill — load it
 before starting non-trivial work. Project delta:
 
-- **Gate:** `make test && make lint-new`, plus `make build` for generator or template changes.
+- **Gate:** `make test && make lint`, plus `make build` for generator or template changes.
 - **Review focus:** override — **the security and operations reviewer covers SEO,
   accessibility & security**: presence/correctness of `<title>`, meta description, canonical
   URL, OG + Twitter tags; semantic structure and heading hierarchy; `alt` text; content
   readable with JS disabled; no auto-escaping bypass (`template.HTML`) on external data;
   `_headers` (CSP) and `robots.txt` sanity. The correctness and tests and the architecture
   and performance reviewers, and the standards audit, are standard.
-- **Branching:** standard (`type/<issue>-<slug>`, PR into `main`).
+- **Branching:** work branches `type/<issue>-<slug>` land on the integration branch `dev`; promote `dev` into `main` (deploys).

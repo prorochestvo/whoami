@@ -33,12 +33,12 @@ Cloudflare's build image. Two workflows drive it:
    - **API token** — My Profile → API Tokens → Create Token → use the
      **"Cloudflare Pages — Edit"** template (scope it to your account).
 
-3. **Add GitHub repository secrets** (Settings → Secrets and variables → Actions):
+3. **Add GitHub repository secrets and variables** (Settings → Secrets and variables → Actions):
 
    | Name | Type | Value |
    |------|------|-------|
    | `CLOUDFLARE_API_TOKEN` | secret | the Pages:Edit API token |
-   | `CLOUDFLARE_ACCOUNT_ID` | secret | your account ID |
+   | `CLOUDFLARE_ACCOUNT_ID` | **variable** | your account ID (not sensitive) |
    | `WHOAMI_SITE_URL` | **variable** | production URL, e.g. `https://whoami.pages.dev/` (trailing slash) |
 
    The GitHub stats fetch uses the workflow's built-in `GITHUB_TOKEN` automatically — no
@@ -76,7 +76,7 @@ If `GO_VERSION=1.26` is not yet supported there, use the primary `wrangler` path
 | Where | Name | Purpose |
 |-------|------|---------|
 | GitHub secret | `CLOUDFLARE_API_TOKEN` | wrangler auth (Pages:Edit) |
-| GitHub secret | `CLOUDFLARE_ACCOUNT_ID` | target account |
+| GitHub variable | `CLOUDFLARE_ACCOUNT_ID` | target account |
 | GitHub variable | `WHOAMI_SITE_URL` | canonical / OpenGraph base URL |
 | (auto) | `GITHUB_TOKEN` | raises GitHub API rate limit during the build |
 
