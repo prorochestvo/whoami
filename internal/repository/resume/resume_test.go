@@ -1,7 +1,6 @@
 package resume
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -62,7 +61,7 @@ func TestLoad(t *testing.T) {
 		}
 		err := validate(r)
 		require.Error(t, err)
-		assert.True(t, strings.Contains(err.Error(), "current:true"), "error must mention current flag")
+		assert.Contains(t, err.Error(), "current:true", "error must mention current flag")
 	})
 
 	t.Run("errors on invalid content (multiple current roles)", func(t *testing.T) {
@@ -76,7 +75,7 @@ func TestLoad(t *testing.T) {
 		}
 		err := validate(r)
 		require.Error(t, err)
-		assert.True(t, strings.Contains(err.Error(), "current:true"), "error must mention current flag")
+		assert.Contains(t, err.Error(), "current:true", "error must mention current flag")
 	})
 
 	t.Run("errors on invalid content (empty person.name)", func(t *testing.T) {
@@ -102,7 +101,7 @@ func TestAvailable(t *testing.T) {
 		assert.Contains(t, locales, "en")
 		// must be sorted
 		for i := 1; i < len(locales); i++ {
-			assert.True(t, locales[i-1] <= locales[i], "locales must be sorted")
+			assert.LessOrEqual(t, locales[i-1], locales[i], "locales must be sorted")
 		}
 	})
 }
